@@ -1,0 +1,506 @@
+namespace ce_legal_entity
+
+priv const DID_BUYER_SE: str = "did:ce:1111111111111111"
+priv const DID_SELLER_DE: str = "did:ce:2222222222222222"
+priv const DID_US_CORP: str = "did:ce:3333333333333333"
+priv const DID_GB_LTD: str = "did:ce:4444444444444444"
+priv const DID_KE_LAB: str = "did:ce:5555555555555555"
+priv const DID_OTHER_VERIFIER: str = "did:ce:6666666666666666"
+priv const DID_CEO_BOT: str = "did:ce:7777777777777777"
+
+priv const CID_REG_SE: str = "b3:0123456789abcdef0123456789abcdef"
+priv const CID_REG_DE: str = "b3:123456789abcdef0123456789abcdef0"
+priv const CID_REG_US: str = "b3:23456789abcdef0123456789abcdef01"
+priv const CID_REG_GB: str = "b3:3456789abcdef0123456789abcdef012"
+priv const CID_REG_KE: str = "b3:456789abcdef0123456789abcdef0123"
+priv const CID_BOOKS_OK: str = "b3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+priv const CID_DOC_NDA: str = "b3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+priv const CID_DOC_TAMPERED: str = "b3:cccccccccccccccccccccccccccccccc"
+priv const CID_DOC_MSA: str = "b3:dddddddddddddddddddddddddddddddd"
+
+priv const NOW_S: u64 = 1798592000
+priv const EXP_FUTURE: u64 = 1830128000
+
+priv fn mk_se_entity() -> RegisterEntityInput {
+    RegisterEntityInput {
+        did: DID_BUYER_SE.clone(),
+        jurisdiction: Jurisdiction.SE,
+        registration_number: "SE-559000-0101",
+        legal_name: "Nordic Robotics Synth AB",
+        vat_registered: true,
+        registry_source: "Bolagsverket",
+        registry_proof_cid: CID_REG_SE.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 14,
+        issued_at_s: NOW_S,
+        expires_at_s: EXP_FUTURE,
+    }
+}
+
+priv fn mk_grant_input(entity_id: str, order_ref: str, expires_at_s: u64) -> IssueGrantInput {
+    IssueGrantInput {
+        buyer_entity_id: entity_id.clone(),
+        buyer_did: DID_BUYER_SE.clone(),
+        verifier_did: DID_SELLER_DE.clone(),
+        right: "legal.company.verify",
+        market_order_ref: order_ref.clone(),
+        market_backend: "ce://market",
+        issued_at_s: NOW_S,
+        expires_at_s: expires_at_s,
+    }
+}
+
+priv fn mk_nda_input() -> CreateDocInput {
+    CreateDocInput {
+        kind: LegalDocKind.NDA,
+        title: "Mutual Hardware Prototyping NDA",
+        document_hash_cid: CID_DOC_NDA.clone(),
+        party_a_did: DID_BUYER_SE.clone(),
+        party_b_did: DID_SELLER_DE.clone(),
+        trana_thread_uri: "ce://trana/thread/legal-nda-001",
+        market_order_ref: "mkt-order-9001",
+        market_backend: "ce://market",
+        created_at_s: NOW_S,
+    }
+}
+
+test "01 register multi jurisdiction synthetic entities se eu us gb ke" {
+    let st = new_legal_entity_state()
+
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let de = register_legal_entity(mut st, RegisterEntityInput {
+        did: DID_SELLER_DE.clone(),
+        jurisdiction: Jurisdiction.EU,
+        registration_number: "DE-123456789",
+        legal_name: "Rhein Precision CNC GmbH",
+        vat_registered: true,
+        registry_source: "VIES-EU",
+        registry_proof_cid: CID_REG_DE.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 21,
+        issued_at_s: NOW_S,
+        expires_at_s: EXP_FUTURE,
+    })?
+    let us = register_legal_entity(mut st, RegisterEntityInput {
+        did: DID_US_CORP.clone(),
+        jurisdiction: Jurisdiction.US,
+        registration_number: "US-EIN-12-3456789",
+        legal_name: "Pacific Mechatronics Synth Inc",
+        vat_registered: false,
+        registry_source: "IRS-EIN",
+        registry_proof_cid: CID_REG_US.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 9,
+        issued_at_s: NOW_S,
+        expires_at_s: EXP_FUTURE,
+    })?
+    let gb = register_legal_entity(mut st, RegisterEntityInput {
+        did: DID_GB_LTD.clone(),
+        jurisdiction: Jurisdiction.GB,
+        registration_number: "GB-12345678",
+        legal_name: "Thames Firmware Systems Ltd",
+        vat_registered: true,
+        registry_source: "CompaniesHouse-UK",
+        registry_proof_cid: CID_REG_GB.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 6,
+        issued_at_s: NOW_S,
+        expires_at_s: EXP_FUTURE,
+    })?
+    let ke = register_legal_entity(mut st, RegisterEntityInput {
+        did: DID_KE_LAB.clone(),
+        jurisdiction: Jurisdiction.KE,
+        registration_number: "KE-P051000000A",
+        legal_name: "Nairobi Solar Compute Ltd",
+        vat_registered: true,
+        registry_source: "KRA-Kenya",
+        registry_proof_cid: CID_REG_KE.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 11,
+        issued_at_s: NOW_S,
+        expires_at_s: EXP_FUTURE,
+    })?
+
+    assert(st.entities.len() == 5)
+    assert(se.claim_cid.starts_with("b3:"))
+    assert(de.jurisdiction == Jurisdiction.EU)
+    assert(us.jurisdiction == Jurisdiction.US)
+    assert(gb.jurisdiction == Jurisdiction.GB)
+    assert(ke.jurisdiction == Jurisdiction.KE)
+}
+
+test "02 verify buyer without grant fails closed missing buyer consent" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_SELLER_DE, "", NOW_S + 10)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.MissingBuyerConsent)
+    } else {
+        assert(false)
+    }
+}
+
+test "03 verify buyer with scoped grant returns selective disclosure only" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9001", NOW_S + 3600))?
+
+    let proof = verify_buyer_company(st, se.entity_id, DID_SELLER_DE, grant.grant_id, NOW_S + 30)?
+    assert(proof.real_company_verified)
+    assert(proof.jurisdiction == Jurisdiction.SE)
+    assert(proof.vat_registered)
+    assert(proof.accounting_uri == "ce://accounting")
+    assert(proof.bookkeeping_current_proof_cid == CID_BOOKS_OK)
+    assert(proof.trust_uri == "ce://trust")
+    assert(proof.work_proof_count == 14)
+    assert(!proof.raw_tax_disclosed)
+    assert(!proof.bank_balance_disclosed)
+    assert(!proof.private_ledger_disclosed)
+    assert(proof.proof_cid.starts_with("b3:"))
+}
+
+test "04 verify buyer after revoke fails closed immediately" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9002", NOW_S + 3600))?
+    let rev = revoke_buyer_verify_grant(mut st, grant.grant_id, DID_BUYER_SE)?
+    assert(rev.revoked)
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_SELLER_DE, grant.grant_id, NOW_S + 40)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.RevokedGrant)
+    } else {
+        assert(false)
+    }
+}
+
+test "05 verify buyer expired grant fails closed" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9003", NOW_S + 60))?
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_SELLER_DE, grant.grant_id, NOW_S + 61)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.ExpiredGrant)
+    } else {
+        assert(false)
+    }
+}
+
+test "06 verify buyer wrong verifier fails closed" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9004", NOW_S + 3600))?
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_OTHER_VERIFIER, grant.grant_id, NOW_S + 10)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.UnauthorizedVerifier)
+    } else {
+        assert(false)
+    }
+}
+
+test "07 verify buyer expired entity attestation fails closed" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, RegisterEntityInput {
+        did: DID_BUYER_SE.clone(),
+        jurisdiction: Jurisdiction.SE,
+        registration_number: "SE-559000-0102",
+        legal_name: "Expired Attestation Synth AB",
+        vat_registered: true,
+        registry_source: "Bolagsverket",
+        registry_proof_cid: CID_REG_SE.clone(),
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+        trust_uri: "ce://trust",
+        work_proof_count: 3,
+        issued_at_s: NOW_S,
+        expires_at_s: NOW_S + 100,
+    })?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9005", NOW_S + 3600))?
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_SELLER_DE, grant.grant_id, NOW_S + 150)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.EntityAttestationExpired)
+    } else {
+        assert(false)
+    }
+}
+
+test "08 verify buyer suspended entity fails closed" {
+    let st = new_legal_entity_state()
+    let se = register_legal_entity(mut st, mk_se_entity())?
+    let grant = issue_buyer_verify_grant(mut st, mk_grant_input(se.entity_id, "mkt-order-9006", NOW_S + 3600))?
+    let _ = set_entity_standing(mut st, se.entity_id, EntityStanding.Suspended)?
+
+    let denied = try {
+        verify_buyer_company(st, se.entity_id, DID_SELLER_DE, grant.grant_id, NOW_S + 20)?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.EntitySuspended)
+    } else {
+        assert(false)
+    }
+}
+
+test "09 legal doc sign without passkey fails closed even for admin" {
+    let st = new_legal_entity_state()
+    let doc = create_legal_document(mut st, mk_nda_input())?
+
+    let denied = try {
+        sign_legal_document(
+            mut st,
+            doc.doc_id,
+            DID_BUYER_SE,
+            CallerRole.Admin,
+            CID_DOC_NDA,
+            "",
+            NOW_S + 10,
+        )?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.PasskeyRequiredSignLegal)
+    } else {
+        assert(false)
+    }
+}
+
+test "10 legal doc sign by ceo autonomous bot always fails closed" {
+    let st = new_legal_entity_state()
+    let doc = create_legal_document(mut st, CreateDocInput {
+        kind: LegalDocKind.MSA,
+        title: "Master Services Agreement",
+        document_hash_cid: CID_DOC_MSA.clone(),
+        party_a_did: DID_CEO_BOT.clone(),
+        party_b_did: DID_SELLER_DE.clone(),
+        trana_thread_uri: "ce://trana/thread/legal-msa-002",
+        market_order_ref: "mkt-order-9007",
+        market_backend: "ce://market",
+        created_at_s: NOW_S,
+    })?
+
+    let denied = try {
+        sign_legal_document(
+            mut st,
+            doc.doc_id,
+            DID_CEO_BOT,
+            CallerRole.AutonomousBot,
+            CID_DOC_MSA,
+            "passkey:SignLegal:abcdef0123456789",
+            NOW_S + 10,
+        )?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.PasskeyRequiredSignLegal)
+    } else {
+        assert(false)
+    }
+}
+
+test "11 legal doc cosign both parties with signlegal passkeys executes" {
+    let st = new_legal_entity_state()
+    let doc = create_legal_document(mut st, mk_nda_input())?
+    assert(!doc.fully_executed)
+    assert(doc.approve_uri == "ce://approve")
+
+    let after_a = sign_legal_document(
+        mut st,
+        doc.doc_id,
+        DID_BUYER_SE,
+        CallerRole.Buyer,
+        CID_DOC_NDA,
+        "passkey:SignLegal:touchid-se-99887766",
+        NOW_S + 15,
+    )?
+    assert(!after_a.fully_executed)
+    assert(after_a.signatures.len() == 1)
+
+    let after_b = sign_legal_document(
+        mut st,
+        doc.doc_id,
+        DID_SELLER_DE,
+        CallerRole.Seller,
+        CID_DOC_NDA,
+        "passkey:SignLegal:yubikey-de-44556677",
+        NOW_S + 25,
+    )?
+    assert(after_b.fully_executed)
+    assert(after_b.signatures.len() == 2)
+}
+
+test "12 legal doc tampered hash after first signature fails closed" {
+    let st = new_legal_entity_state()
+    let doc = create_legal_document(mut st, mk_nda_input())?
+    let _ = sign_legal_document(
+        mut st,
+        doc.doc_id,
+        DID_BUYER_SE,
+        CallerRole.Buyer,
+        CID_DOC_NDA,
+        "passkey:SignLegal:touchid-se-11223344",
+        NOW_S + 15,
+    )?
+
+    let denied = try {
+        sign_legal_document(
+            mut st,
+            doc.doc_id,
+            DID_SELLER_DE,
+            CallerRole.Seller,
+            CID_DOC_TAMPERED,
+            "passkey:SignLegal:yubikey-de-55667788",
+            NOW_S + 25,
+        )?
+    }
+    if denied is .Err(e) {
+        assert(e == LegalError.DocumentHashMismatch)
+    } else {
+        assert(false)
+    }
+}
+
+test "13 ten family secret scrubber rejects all secret patterns" {
+    assert(contains_secret_pattern("sk-proj-synthetic-token-000"))
+    assert(contains_secret_pattern("ghp_0000000000000000000000"))
+    assert(contains_secret_pattern("AKIA0000000000000000"))
+    assert(contains_secret_pattern("-----BEGIN PRIVATE KEY-----"))
+    assert(contains_secret_pattern("xoxb-0000000-0000000"))
+    assert(contains_secret_pattern("sk_live_00000000000000"))
+    assert(contains_secret_pattern("AIzaSy0000000000000000"))
+    assert(contains_secret_pattern("Bearer eyJhbGciOi..."))
+    assert(contains_secret_pattern("api_key=synthetic123"))
+    assert(contains_secret_pattern("personnummer=19900101-0000"))
+    assert(!contains_secret_pattern("Nordic Robotics Synth AB SE-559000-0101"))
+}
+
+test "14 pure ce uri validation rejects loopback http and traversal" {
+    let ok_res = try { validate_pure_ce_uri("ce://legal")? }
+    assert(ok_res.is_ok())
+
+    let bad1 = try { validate_pure_ce_uri("http://127.0.0.1:7780/ce/legal")? }
+    if bad1 is .Err(e) {
+        assert(e == LegalError.LoopbackForbidden)
+    } else {
+        assert(false)
+    }
+
+    let bad2 = try { validate_pure_ce_uri("http://localhost:8080/legal")? }
+    if bad2 is .Err(e) {
+        assert(e == LegalError.LoopbackForbidden)
+    } else {
+        assert(false)
+    }
+
+    let bad3 = try { validate_pure_ce_uri("ce://legal/../etc/passwd")? }
+    assert(bad3.is_err())
+}
+
+test "15 invalid jurisdiction reg and siloed backends rejected" {
+    let st = new_legal_entity_state()
+
+    let bad_reg = try {
+        register_legal_entity(mut st, RegisterEntityInput {
+            did: DID_BUYER_SE.clone(),
+            jurisdiction: Jurisdiction.SE,
+            registration_number: "BAD-123",
+            legal_name: "Bad Reg Corp",
+            vat_registered: true,
+            registry_source: "Bolagsverket",
+            registry_proof_cid: CID_REG_SE.clone(),
+            accounting_uri: "ce://accounting",
+            bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+            trust_uri: "ce://trust",
+            work_proof_count: 1,
+            issued_at_s: NOW_S,
+            expires_at_s: EXP_FUTURE,
+        })?
+    }
+    if bad_reg is .Err(e) {
+        assert(e == LegalError.InvalidRegistrationNumber)
+    } else {
+        assert(false)
+    }
+
+    let bad_acct = try {
+        register_legal_entity(mut st, RegisterEntityInput {
+            did: DID_BUYER_SE.clone(),
+            jurisdiction: Jurisdiction.SE,
+            registration_number: "SE-559000-0101",
+            legal_name: "Wrong Accounting URI Corp",
+            vat_registered: true,
+            registry_source: "Bolagsverket",
+            registry_proof_cid: CID_REG_SE.clone(),
+            accounting_uri: "ce://siloed-books",
+            bookkeeping_current_proof_cid: CID_BOOKS_OK.clone(),
+            trust_uri: "ce://trust",
+            work_proof_count: 1,
+            issued_at_s: NOW_S,
+            expires_at_s: EXP_FUTURE,
+        })?
+    }
+    if bad_acct is .Err(e) {
+        assert(e == LegalError.InvalidConnectedUri)
+    } else {
+        assert(false)
+    }
+
+    let bad_mkt = try {
+        create_legal_document(mut st, CreateDocInput {
+            kind: LegalDocKind.PurchaseOrder,
+            title: "Siloed Market PO",
+            document_hash_cid: CID_DOC_NDA.clone(),
+            party_a_did: DID_BUYER_SE.clone(),
+            party_b_did: DID_SELLER_DE.clone(),
+            trana_thread_uri: "ce://trana/thread/po-001",
+            market_order_ref: "po-100",
+            market_backend: "ce://custom-market",
+            created_at_s: NOW_S,
+        })?
+    }
+    if bad_mkt is .Err(e) {
+        assert(e == LegalError.InvalidMarketBackend)
+    } else {
+        assert(false)
+    }
+}
+
+test "16 all four hardware passkey locks enforced fail closed" {
+    let r1 = try { enforce_passkey_lock(PasskeyLockAction.SignLegal, "", CallerRole.Admin)? }
+    if r1 is .Err(e) { assert(e == LegalError.PasskeyRequiredSignLegal) } else { assert(false) }
+
+    let r2 = try { enforce_passkey_lock(PasskeyLockAction.Pay, "wrong", CallerRole.Buyer)? }
+    if r2 is .Err(e) { assert(e == LegalError.PasskeyRequiredPay) } else { assert(false) }
+
+    let r3 = try { enforce_passkey_lock(PasskeyLockAction.PermanentDelete, "passkey:PermanentDelete:12345678", CallerRole.AutonomousBot)? }
+    if r3 is .Err(e) { assert(e == LegalError.PasskeyRequiredPermanentDelete) } else { assert(false) }
+
+    let r4 = try { enforce_passkey_lock(PasskeyLockAction.ExternalSend, "passkey:SignLegal:12345678", CallerRole.Admin)? }
+    if r4 is .Err(e) { assert(e == LegalError.PasskeyRequiredExternalSend) } else { assert(false) }
+
+    let ok1 = try { enforce_passkey_lock(PasskeyLockAction.SignLegal, "passkey:SignLegal:hw-key-0001", CallerRole.Buyer)? }
+    assert(ok1.is_ok())
+
+    let ok2 = try { enforce_passkey_lock(PasskeyLockAction.Pay, "passkey:Pay:hw-key-0002", CallerRole.Buyer)? }
+    assert(ok2.is_ok())
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ce://legal — Self-Hosted Open Business-OS &amp; Legal Verification Hub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="topbar-brand-group">
+        <a class="brand-chip" href="#top">
+          <span class="brand-mark">LG</span>
+          <span>CE-NET LEGAL</span>
+        </a>
+        <span class="uri-pill">ce://legal</span>
+        <span class="uri-pill uri-pill--amber">cell:ce.legal_entity@1.0.0</span>
+      </div>
+      <div class="topbar-controls">
+        <a class="btn btn--crimson" href="ce://approve" title="Primary hardware passkey queue (mobile fallback: https://apps.ce-net.com/approve)">SignLegal Lock · ce://approve</a>
+        <button class="btn btn--amber" id="btn-run-check" type="button">Verify Selective Proof</button>
+        <button class="btn btn--jade" id="btn-export-proof" type="button">Export Proof JSON</button>
+        <button class="btn" id="btn-refresh" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="telemetry-row">
+        <span>STANDARD: CE-LEGAL-ENTITY-1.0</span>
+        <span>PROTOCOL: TRANA-CAP-CONTENT-1.0</span>
+        <span>ENGINE: PURE BLOOD 0.0.26</span>
+        <span>ACTIVE LICENSE: MIT · P0 LEGAL ACTIVATION PINNED</span>
+      </div>
+      <h1>Self-Hosted <span class="stamp">Legal Identity</span>, Co-Signed Documents &amp; <span class="stamp stamp--jade">Real-Company</span> Buyer Verification</h1>
+      <p class="hero-sub">
+        Prove a buyer is a real registered company before shipping hardware, compute, or contracts — without exposing raw tax filings, bank balances, or private ledgers. Built as an independent open-source CE-Net capability composing cleanly with <code>ce://accounting</code>, <code>ce://trust</code>, <code>ce://market</code>, <code>ce://trana</code>, and hardware passkey locks at <code>ce://approve</code>.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Supported Jurisdictions</div>
+          <div class="kpi-val">SE · EU · US · GB · KE</div>
+          <div class="kpi-sub">Synthetic registry proofs verified</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Buyer Privacy Policy</div>
+          <div class="kpi-val">Selective Disclosure</div>
+          <div class="kpi-sub">0 raw tax · 0 bank balances</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Legal Signing Gate</div>
+          <div class="kpi-val">Hard Passkey Only</div>
+          <div class="kpi-sub">AI bots &amp; Admin blocked without SignLegal</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Open Business-OS Bundle</div>
+          <div class="kpi-val">group-open-business-os</div>
+          <div class="kpi-sub">1-click install via ce://market</div>
+        </div>
+      </div>
+      <article class="panel panel--foundation" id="p0-pinned-legal-priority">
+        <div class="section-head section-head--tight">
+          <h2 class="foundation-title">
+            <span class="stamp stamp--crimson">P0 HIGHEST LEGAL PRIORITY #1</span>
+            Global CE-Net Non-Profit Foundation + Parallel Swedish AB + Anti-Monopoly Network Commons License
+          </h2>
+          <span class="verdict-badge verdict-badge--amber">Active Now: MIT | P0 Legal Activation: Parallel with Swedish AB + CE-Net Non-Profit</span>
+        </div>
+        <div class="kv-list kv-list--gap">
+          <div class="kv-k">Active Repo License</div>
+          <div class="kv-v kv-v--jade"><strong>MIT</strong> (zero-friction open-source adoption now; P0 legal activation executes cleanly in parallel with Swedish AB &amp; CE-Net Non-Profit incorporation)</div>
+          <div class="kv-k">Current Steward</div>
+          <div class="kv-v">Leif Rydenfalk — with built-in <strong>Successor Foundation Assignment Clause</strong> transferring network stewardship to the Global CE-Net Non-Profit Foundation formed in parallel with the Swedish AB.</div>
+          <div class="kv-k">Anti-Monopoly Dual License</div>
+          <div class="kv-v"><strong>Option A:</strong> <code>AGPL-3.0</code> (<code>$0</code> open source forever) <strong>OR Option B:</strong> Closed-Source Network Commons Fee feeding the Global Pool (<code>40%</code> Global Infra / <code>30%</code> Verified Maintainers / <code>30%</code> Universal Fundamental Compute &amp; Builder Grants).</div>
+          <div class="kv-k">Hard Passkey Locks</div>
+          <div class="kv-v kv-v--crimson">Strictly gated by hardware <code>SignLegal</code> &amp; <code>Pay</code> passkey locks at <code>ce://approve</code>.</div>
+        </div>
+        <div class="doc-actions">
+          <a class="btn btn--amber" href="ce://files/Agent-Results/00-PINNED-P0-LEGAL-NONPROFIT-AB-AND-LICENSE.md">00-PINNED P0 Legal Blueprint (Always Top)</a>
+          <a class="btn" href="ce://files/Agent-Results/CE-NET-NONPROFIT-AND-AB-LEGAL-BLUEPRINT-2026-12-30.md">Non-Profit &amp; Swedish AB Blueprint</a>
+          <a class="btn btn--jade" href="ce://files/Agent-Results/CE-NET-NETWORK-COMMONS-LICENSE-FRAMEWORK-v2.0.md">Network Commons License v2.0</a>
+          <a class="btn btn--crimson" href="ce://approve">SignLegal &amp; Pay Locks · ce://approve</a>
+        </div>
+      </article>
+    </section>
+
+    <nav class="tabs-bar" aria-label="Capability sections">
+      <a class="btn btn--active" href="#buyer-verifier">1. Real-Company Buyer Verifier</a>
+      <a class="btn" href="#legal-doc-vault">2. Co-Signed Legal Documents Vault</a>
+      <a class="btn" href="#business-os-stack">3. 6-System Open Business-OS Stack</a>
+      <a class="btn" href=".well-known/ce-capability.json">TRANA-CAP-CONTENT-1.0 Manifest</a>
+    </nav>
+
+    <section id="buyer-verifier" class="section">
+      <div class="section-head">
+        <h2>1. Consent-Gated Real-Company Buyer Legitimacy Verifier</h2>
+        <span class="section-note">Op: verify_buyer_company · Right: legal.company.verify · Synthetic entities only</span>
+      </div>
+      <div class="split-grid">
+        <div class="panel">
+          <div class="control-row">
+            <label for="entity-select" class="field-label">Synthetic Buyer Entity:</label>
+            <select id="entity-select" class="select-box"></select>
+          </div>
+          <div class="control-row" role="group" aria-label="Buyer consent state">
+            <button class="btn btn--crimson" data-grant-mode="none" id="mode-none" type="button">No Grant (403 MissingBuyerConsent)</button>
+            <button class="btn btn--jade" data-grant-mode="valid" id="mode-valid" type="button">Scoped Buyer Grant (Verified Proof)</button>
+            <button class="btn" data-grant-mode="revoked" id="mode-revoked" type="button">Revoked Grant (403 RevokedGrant)</button>
+            <button class="btn" data-grant-mode="expired" id="mode-expired" type="button">Expired Attestation (403 Expired)</button>
+          </div>
+          <p class="copy-note">
+            Zero unauthorized snooping: a seller on <code>ce://market</code> can ONLY inspect a buyer's legitimacy proof after the buyer issues an explicit <code>legal.company.verify</code> grant. Even with a grant, <code>ce://accounting</code> emits only a BLAKE3 <code>bookkeeping_current_proof_cid</code> — never raw tax filings or bank balances.
+          </p>
+          <div id="entity-summary" class="code-block"></div>
+        </div>
+        <div class="panel">
+          <div id="verifier-result" class="verdict-box"></div>
+          <div id="verifier-toast" class="status-toast"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal-doc-vault" class="section">
+      <div class="section-head">
+        <h2>2. Co-Signed Legal Documents Vault (Hard SignLegal Passkey Gate)</h2>
+        <span class="section-note">BLAKE3 document CIDs · Negotiated in ce://trana · Signed strictly via ce://approve</span>
+      </div>
+      <div class="control-row">
+        <button class="btn btn--crimson" id="sim-bot-sign" type="button">Test: ceo Bot Sign Attempt (Must Deny)</button>
+        <button class="btn btn--crimson" id="sim-admin-nopasskey" type="button">Test: Admin Without Passkey (Must Deny)</button>
+        <button class="btn btn--crimson" id="sim-tamper-hash" type="button">Test: Tampered Document Hash (Must Deny)</button>
+        <button class="btn btn--jade" id="sim-passkey-cosign" type="button">Test: Dual Hardware Passkey Co-Sign (Pass)</button>
+      </div>
+      <div id="vault-gate-output" class="verdict-box vault-output-gap"></div>
+      <div id="doc-grid" class="doc-grid"></div>
+    </section>
+
+    <section id="business-os-stack" class="section">
+      <div class="section-head">
+        <h2>3. Self-Hosted Open-Source Business-OS (6 Separate Systems, Zero Monolith)</h2>
+        <span class="section-note">CE-NET-ARCHITECTURE-AND-SEPARATION-LAWS-1.0 · PublicOpenSource on ce://market</span>
+      </div>
+      <div id="stack-grid" class="stack-grid"></div>
+      <div class="panel panel--gap-top">
+        <div class="bundle-head">1-Click Install Complete Self-Hosted Open Business-OS Bundle via ce://market</div>
+        <pre class="code-block">ce-market-cli install-bundle group-open-business-os --device my-company-node
+ce-market-cli bundles group-open-business-os
+ce-open ce://legal</pre>
+        <p class="copy-note-top">
+          Mobile passkey fallback: <a href="https://apps.ce-net.com/approve">https://apps.ce-net.com/approve</a> (primary always <code>ce://approve</code>).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>cell:ce.legal_entity@1.0.0 · Pure Blood 0.0.26 · Active License: MIT (P0 Legal Activation Pinned) · Synthetic entities only</span>
+    <span>Connected: ce://accounting · ce://trust · ce://trana · ce://market · ce://approve</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

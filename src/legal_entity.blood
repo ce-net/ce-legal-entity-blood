@@ -1,0 +1,987 @@
+namespace ce_legal_entity
+
+pub const LEGAL_ENTITY_VERSION: str = "1.0.0"
+pub const LEGAL_ENTITY_SCHEMA: str = "ce.legal_entity.state@1"
+pub const LEGAL_ENTITY_STANDARD: str = "CE-LEGAL-ENTITY-1.0"
+pub const LEGAL_ENTITY_PROTOCOL: str = "TRANA-CAP-CONTENT-1.0"
+pub const LEGAL_ENTITY_CELL_ID: str = "cell:ce.legal_entity@1.0.0"
+pub const LEGAL_CANONICAL_URI: str = "ce://legal"
+pub const ACCOUNTING_URI: str = "ce://accounting"
+pub const TRUST_URI: str = "ce://trust"
+pub const TRANA_URI: str = "ce://trana"
+pub const MARKET_BACKEND_URI: str = "ce://market"
+pub const APPROVE_URI: str = "ce://approve"
+pub const REQUIRED_VERIFY_RIGHT: str = "legal.company.verify"
+
+@derive(std.Json, Eq, Copy)
+pub enum LegalError {
+    InvalidInput,
+    InvalidRegistrationNumber,
+    InvalidDid,
+    InvalidCid,
+    InvalidMarketBackend,
+    InvalidConnectedUri,
+    DuplicateEntity,
+    EntityNotFound,
+    EntityAttestationExpired,
+    EntitySuspended,
+    MissingBuyerConsent,
+    RevokedGrant,
+    ExpiredGrant,
+    UnauthorizedVerifier,
+    InvalidScopeRight,
+    DocumentNotFound,
+    DuplicateDocument,
+    DocumentHashMismatch,
+    UnauthorizedSigner,
+    DuplicateSigner,
+    PasskeyRequiredSignLegal,
+    PasskeyRequiredPay,
+    PasskeyRequiredPermanentDelete,
+    PasskeyRequiredExternalSend,
+    LoopbackForbidden,
+    SecretRejected,
+}
+
+@derive(std.Json, Eq, Copy)
+pub enum Jurisdiction {
+    SE,
+    EU,
+    US,
+    GB,
+    KE,
+}
+
+@derive(std.Json, Eq, Copy)
+pub enum EntityStanding {
+    ActiveGoodStanding,
+    Suspended,
+    Dissolved,
+}
+
+@derive(std.Json, Eq, Copy)
+pub enum LegalDocKind {
+    NDA,
+    MSA,
+    SOW,
+    PurchaseOrder,
+    HardwareIPAssignment,
+    Invoice,
+}
+
+@derive(std.Json, Eq, Copy)
+pub enum CallerRole {
+    Buyer,
+    Seller,
+    Admin,
+    AutonomousBot,
+    Auditor,
+}
+
+@derive(std.Json, Eq, Copy)
+pub enum PasskeyLockAction {
+    SignLegal,
+    Pay,
+    PermanentDelete,
+    ExternalSend,
+}
+
+@derive(std.Json)
+pub struct RegisterEntityInput {
+    pub did: str,
+    pub jurisdiction: Jurisdiction,
+    pub registration_number: str,
+    pub legal_name: str,
+    pub vat_registered: bool,
+    pub registry_source: str,
+    pub registry_proof_cid: str,
+    pub accounting_uri: str,
+    pub bookkeeping_current_proof_cid: str,
+    pub trust_uri: str,
+    pub work_proof_count: u64,
+    pub issued_at_s: u64,
+    pub expires_at_s: u64,
+}
+
+@derive(std.Json)
+pub struct LegalEntityClaim {
+    pub entity_id: str,
+    pub did: str,
+    pub jurisdiction: Jurisdiction,
+    pub registration_number: str,
+    pub legal_name: str,
+    pub vat_registered: bool,
+    pub registry_source: str,
+    pub registry_proof_cid: str,
+    pub accounting_uri: str,
+    pub bookkeeping_current_proof_cid: str,
+    pub trust_uri: str,
+    pub work_proof_count: u64,
+    pub standing: EntityStanding,
+    pub issued_at_s: u64,
+    pub expires_at_s: u64,
+    pub claim_cid: str,
+}
+
+@derive(std.Json)
+pub struct IssueGrantInput {
+    pub buyer_entity_id: str,
+    pub buyer_did: str,
+    pub verifier_did: str,
+    pub right: str,
+    pub market_order_ref: str,
+    pub market_backend: str,
+    pub issued_at_s: u64,
+    pub expires_at_s: u64,
+}
+
+@derive(std.Json)
+pub struct BuyerVerifyGrant {
+    pub grant_id: str,
+    pub buyer_entity_id: str,
+    pub buyer_did: str,
+    pub verifier_did: str,
+    pub right: str,
+    pub market_order_ref: str,
+    pub market_backend: str,
+    pub issued_at_s: u64,
+    pub expires_at_s: u64,
+    pub revoked: bool,
+    pub grant_cid: str,
+}
+
+@derive(std.Json)
+pub struct BuyerLegitimacyProof {
+    pub real_company_verified: bool,
+    pub entity_id: str,
+    pub buyer_did: str,
+    pub verifier_did: str,
+    pub jurisdiction: Jurisdiction,
+    pub legal_name: str,
+    pub vat_registered: bool,
+    pub standing: EntityStanding,
+    pub registry_proof_cid: str,
+    pub accounting_uri: str,
+    pub bookkeeping_current_proof_cid: str,
+    pub trust_uri: str,
+    pub work_proof_count: u64,
+    pub raw_tax_disclosed: bool,
+    pub bank_balance_disclosed: bool,
+    pub private_ledger_disclosed: bool,
+    pub grant_id: str,
+    pub verified_at_s: u64,
+    pub proof_cid: str,
+}
+
+@derive(std.Json)
+pub struct DocSignature {
+    pub signer_did: str,
+    pub signer_role: CallerRole,
+    pub passkey_ref: str,
+    pub document_hash_cid: str,
+    pub signed_at_s: u64,
+    pub sig_cid: str,
+}
+
+@derive(std.Json)
+pub struct CreateDocInput {
+    pub kind: LegalDocKind,
+    pub title: str,
+    pub document_hash_cid: str,
+    pub party_a_did: str,
+    pub party_b_did: str,
+    pub trana_thread_uri: str,
+    pub market_order_ref: str,
+    pub market_backend: str,
+    pub created_at_s: u64,
+}
+
+@derive(std.Json)
+pub struct LegalDocument {
+    pub doc_id: str,
+    pub kind: LegalDocKind,
+    pub title: str,
+    pub document_hash_cid: str,
+    pub party_a_did: str,
+    pub party_b_did: str,
+    pub trana_thread_uri: str,
+    pub market_order_ref: str,
+    pub market_backend: str,
+    pub approve_uri: str,
+    pub created_at_s: u64,
+    pub signatures: Vec<DocSignature>,
+    pub fully_executed: bool,
+    pub vault_cid: str,
+}
+
+@derive(std.Json)
+pub struct LegalEntityState {
+    pub schema: str,
+    pub standard: str,
+    pub accounting_uri: str,
+    pub trust_uri: str,
+    pub trana_uri: str,
+    pub market_backend: str,
+    pub approve_uri: str,
+    pub entities: Vec<LegalEntityClaim>,
+    pub grants: Vec<BuyerVerifyGrant>,
+    pub documents: Vec<LegalDocument>,
+}
+
+pub fn new_legal_entity_state() -> LegalEntityState {
+    LegalEntityState {
+        schema: LEGAL_ENTITY_SCHEMA.clone(),
+        standard: LEGAL_ENTITY_STANDARD.clone(),
+        accounting_uri: ACCOUNTING_URI.clone(),
+        trust_uri: TRUST_URI.clone(),
+        trana_uri: TRANA_URI.clone(),
+        market_backend: MARKET_BACKEND_URI.clone(),
+        approve_uri: APPROVE_URI.clone(),
+        entities: [],
+        grants: [],
+        documents: [],
+    }
+}
+
+pub fn error_name(e: LegalError) -> str {
+    match e {
+        .InvalidInput => "InvalidInput",
+        .InvalidRegistrationNumber => "InvalidRegistrationNumber",
+        .InvalidDid => "InvalidDid",
+        .InvalidCid => "InvalidCid",
+        .InvalidMarketBackend => "InvalidMarketBackend",
+        .InvalidConnectedUri => "InvalidConnectedUri",
+        .DuplicateEntity => "DuplicateEntity",
+        .EntityNotFound => "EntityNotFound",
+        .EntityAttestationExpired => "EntityAttestationExpired",
+        .EntitySuspended => "EntitySuspended",
+        .MissingBuyerConsent => "MissingBuyerConsent",
+        .RevokedGrant => "RevokedGrant",
+        .ExpiredGrant => "ExpiredGrant",
+        .UnauthorizedVerifier => "UnauthorizedVerifier",
+        .InvalidScopeRight => "InvalidScopeRight",
+        .DocumentNotFound => "DocumentNotFound",
+        .DuplicateDocument => "DuplicateDocument",
+        .DocumentHashMismatch => "DocumentHashMismatch",
+        .UnauthorizedSigner => "UnauthorizedSigner",
+        .DuplicateSigner => "DuplicateSigner",
+        .PasskeyRequiredSignLegal => "PasskeyRequiredSignLegal",
+        .PasskeyRequiredPay => "PasskeyRequiredPay",
+        .PasskeyRequiredPermanentDelete => "PasskeyRequiredPermanentDelete",
+        .PasskeyRequiredExternalSend => "PasskeyRequiredExternalSend",
+        .LoopbackForbidden => "LoopbackForbidden",
+        .SecretRejected => "SecretRejected",
+    }
+}
+
+pub fn jurisdiction_code(j: Jurisdiction) -> str {
+    match j {
+        .SE => "SE",
+        .EU => "EU",
+        .US => "US",
+        .GB => "GB",
+        .KE => "KE",
+    }
+}
+
+pub fn doc_kind_label(k: LegalDocKind) -> str {
+    match k {
+        .NDA => "NDA",
+        .MSA => "MSA",
+        .SOW => "SOW",
+        .PurchaseOrder => "PurchaseOrder",
+        .HardwareIPAssignment => "HardwareIPAssignment",
+        .Invoice => "Invoice",
+    }
+}
+
+priv fn to_lower_ascii(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b >= 65 && b <= 90 {
+            out.push_byte(b + 32)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() catch { std.Malformed { .. } => s.clone() }
+}
+
+priv fn hex_nibble(n: u8) -> u8 {
+    if n < 10 { 48 + n } else { 87 + n }
+}
+
+pub fn blake3_hex_str(s: str, num_bytes: u64) -> str {
+    let raw = std.bytes.of_str(s)
+    let digest = std.hash.blake3(raw.view_of())
+    let limit = if num_bytes > 32 { 32 } else { num_bytes }
+    let out = std.bytes.Bytes.with_capacity(limit * 2)
+    for i in 0..limit {
+        let b = digest[i]
+        out.push_byte(hex_nibble(b >> 4))
+        out.push_byte(hex_nibble(b & 15))
+    }
+    out.to_str() catch { std.Malformed { .. } => "0000000000000000" }
+}
+
+priv fn is_hex_byte(b: u8) -> bool {
+    (b >= 48 && b <= 57) || (b >= 97 && b <= 102) || (b >= 65 && b <= 70)
+}
+
+priv fn is_digit_byte(b: u8) -> bool {
+    b >= 48 && b <= 57
+}
+
+priv fn is_alnum_byte(b: u8) -> bool {
+    (b >= 48 && b <= 57) || (b >= 65 && b <= 90) || (b >= 97 && b <= 122)
+}
+
+priv fn is_nonzero_hex(s: str, min_len: u64, max_len: u64) -> bool {
+    if s.len() < min_len || s.len() > max_len {
+        return false
+    }
+    let any_nonzero = false
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if !is_hex_byte(b) {
+            return false
+        }
+        if b != 48 {
+            any_nonzero = true
+        }
+    }
+    any_nonzero
+}
+
+// 10-family fail-closed secret & sensitive PII egress scrubber:
+// 1. AI provider keys (sk-proj-, sk-ant-, sk-live-)
+// 2. GitHub tokens (ghp_, github_pat_, gho_)
+// 3. AWS access keys (akia, asia)
+// 4. PEM private keys (begin private key, begin openssh private key, begin rsa private key)
+// 5. Chat/bot tokens (xoxb-, xoxp-, xoxa-)
+// 6. Payment secrets (sk_live_, rk_live_, whsec_)
+// 7. Cloud/OAuth tokens (aiza, ya29.)
+// 8. Authorization headers (bearer , authorization:)
+// 9. Credential key-value assignments (password=, api_key=, secret_key=, private_key=)
+// 10. Personal tax/bank markers (personnummer=, bankid_token=, iban=, skatteverket_cookie=)
+pub fn contains_secret_pattern(text: str) -> bool {
+    let lo = to_lower_ascii(text)
+    if lo.contains("sk-proj-") || lo.contains("sk-ant-") || lo.contains("sk-live-") {
+        return true
+    }
+    if lo.contains("ghp_") || lo.contains("github_pat_") || lo.contains("gho_") {
+        return true
+    }
+    if lo.contains("akia") || lo.contains("asia") {
+        return true
+    }
+    if lo.contains("begin private key") || lo.contains("begin openssh private key") || lo.contains("begin rsa private key") {
+        return true
+    }
+    if lo.contains("xoxb-") || lo.contains("xoxp-") || lo.contains("xoxa-") {
+        return true
+    }
+    if lo.contains("sk_live_") || lo.contains("rk_live_") || lo.contains("whsec_") {
+        return true
+    }
+    if lo.contains("aiza") || lo.contains("ya29.") {
+        return true
+    }
+    if lo.contains("bearer ") || lo.contains("authorization:") {
+        return true
+    }
+    if lo.contains("password=") || lo.contains("api_key=") || lo.contains("secret_key=") || lo.contains("private_key=") {
+        return true
+    }
+    if lo.contains("personnummer=") || lo.contains("bankid_token=") || lo.contains("iban=") || lo.contains("skatteverket_cookie=") {
+        return true
+    }
+    false
+}
+
+pub fn contains_loopback_or_http(text: str) -> bool {
+    let lo = to_lower_ascii(text)
+    lo.contains("127.0.0.1")
+        || lo.contains(":7780")
+        || lo.contains("localhost")
+        || lo.contains("0.0.0.0")
+        || lo.contains("http://")
+        || lo.contains("https://")
+}
+
+priv fn validate_clean_text(text: str) -> () fails { LegalError } {
+    if contains_secret_pattern(text) {
+        fail .SecretRejected
+    }
+    if contains_loopback_or_http(text) {
+        fail .LoopbackForbidden
+    }
+}
+
+pub fn validate_pure_ce_uri(uri: str) -> () fails { LegalError } {
+    if contains_secret_pattern(uri) {
+        fail .SecretRejected
+    }
+    if contains_loopback_or_http(uri) {
+        fail .LoopbackForbidden
+    }
+    if uri.contains("..") || !uri.starts_with("ce://") || uri.len() < 7 {
+        fail .InvalidInput
+    }
+}
+
+priv fn validate_did(did: str) -> () fails { LegalError } {
+    validate_clean_text(did)?
+    if !did.starts_with("did:ce:") || did.len() != 23 {
+        fail .InvalidDid
+    }
+    let hex_part = did[7..23]
+    if !is_nonzero_hex(hex_part, 16, 16) {
+        fail .InvalidDid
+    }
+}
+
+priv fn validate_b3_cid(cid: str) -> () fails { LegalError } {
+    validate_clean_text(cid)?
+    if !cid.starts_with("b3:") || cid.len() < 35 || cid.len() > 67 {
+        fail .InvalidCid
+    }
+    let hex_part = cid[3..cid.len()]
+    if !is_nonzero_hex(hex_part, 32, 64) {
+        fail .InvalidCid
+    }
+}
+
+priv fn count_digits(s: str) -> u64 {
+    let n: u64 = 0
+    for i in 0..s.len() {
+        if is_digit_byte(s.byte(i)) {
+            n += 1
+        }
+    }
+    n
+}
+
+priv fn all_reg_chars_safe(s: str) -> bool {
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if !is_alnum_byte(b) && b != 45 {
+            return false
+        }
+    }
+    true
+}
+
+pub fn validate_registration_number(j: Jurisdiction, reg: str) -> () fails { LegalError } {
+    validate_clean_text(reg)?
+    if reg.len() < 8 || reg.len() > 24 || !all_reg_chars_safe(reg) {
+        fail .InvalidRegistrationNumber
+    }
+    let digits = count_digits(reg)
+    match j {
+        .SE => {
+            if !reg.starts_with("SE-") || digits != 10 {
+                fail .InvalidRegistrationNumber
+            }
+        },
+        .EU => {
+            let ok_prefix = reg.starts_with("DE-")
+                || reg.starts_with("EU-")
+                || reg.starts_with("FR-")
+                || reg.starts_with("NL-")
+                || reg.starts_with("FI-")
+                || reg.starts_with("DK-")
+            if !ok_prefix || digits < 8 || digits > 12 {
+                fail .InvalidRegistrationNumber
+            }
+        },
+        .US => {
+            if !reg.starts_with("US-EIN-") || digits != 9 {
+                fail .InvalidRegistrationNumber
+            }
+        },
+        .GB => {
+            if !reg.starts_with("GB-") || digits < 8 || digits > 10 {
+                fail .InvalidRegistrationNumber
+            }
+        },
+        .KE => {
+            if !reg.starts_with("KE-P") || digits != 9 {
+                fail .InvalidRegistrationNumber
+            }
+        },
+    }
+}
+
+priv fn find_entity_index(st: LegalEntityState, entity_id: str) -> Option<u64> {
+    for i in 0..st.entities.len() {
+        if st.entities[i].entity_id == entity_id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn find_entity_by_reg(st: LegalEntityState, reg: str) -> Option<u64> {
+    for i in 0..st.entities.len() {
+        if st.entities[i].registration_number == reg {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn find_grant_index(st: LegalEntityState, grant_id: str) -> Option<u64> {
+    for i in 0..st.grants.len() {
+        if st.grants[i].grant_id == grant_id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn find_doc_index(st: LegalEntityState, doc_id: str) -> Option<u64> {
+    for i in 0..st.documents.len() {
+        if st.documents[i].doc_id == doc_id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn register_legal_entity(
+    mut st: LegalEntityState,
+    inp: RegisterEntityInput,
+) -> LegalEntityClaim fails { LegalError } {
+    validate_did(inp.did)?
+    validate_registration_number(inp.jurisdiction, inp.registration_number)?
+    validate_clean_text(inp.legal_name)?
+    validate_clean_text(inp.registry_source)?
+    validate_b3_cid(inp.registry_proof_cid)?
+    validate_b3_cid(inp.bookkeeping_current_proof_cid)?
+    validate_pure_ce_uri(inp.accounting_uri)?
+    validate_pure_ce_uri(inp.trust_uri)?
+
+    if inp.legal_name.len() < 2 || inp.registry_source.len() < 2 {
+        fail .InvalidInput
+    }
+    if inp.accounting_uri != ACCOUNTING_URI {
+        fail .InvalidConnectedUri
+    }
+    if inp.trust_uri != TRUST_URI {
+        fail .InvalidConnectedUri
+    }
+    if inp.expires_at_s <= inp.issued_at_s {
+        fail .InvalidInput
+    }
+    if find_entity_by_reg(st, inp.registration_number) is .Some(_) {
+        fail .DuplicateEntity
+    }
+
+    let jcode = jurisdiction_code(inp.jurisdiction)
+    let id_seed = "entity:${jcode}:${inp.registration_number}:${inp.did}"
+    let entity_id = "entity:${blake3_hex_str(id_seed, 8)}"
+    let cid_seed = "${entity_id}|${inp.registry_proof_cid}|${inp.bookkeeping_current_proof_cid}|${inp.work_proof_count}|${inp.expires_at_s}"
+    let claim_cid = "b3:${blake3_hex_str(cid_seed, 16)}"
+
+    let claim = LegalEntityClaim {
+        entity_id: entity_id.clone(),
+        did: inp.did.clone(),
+        jurisdiction: inp.jurisdiction,
+        registration_number: inp.registration_number.clone(),
+        legal_name: inp.legal_name.clone(),
+        vat_registered: inp.vat_registered,
+        registry_source: inp.registry_source.clone(),
+        registry_proof_cid: inp.registry_proof_cid.clone(),
+        accounting_uri: inp.accounting_uri.clone(),
+        bookkeeping_current_proof_cid: inp.bookkeeping_current_proof_cid.clone(),
+        trust_uri: inp.trust_uri.clone(),
+        work_proof_count: inp.work_proof_count,
+        standing: EntityStanding.ActiveGoodStanding,
+        issued_at_s: inp.issued_at_s,
+        expires_at_s: inp.expires_at_s,
+        claim_cid: claim_cid.clone(),
+    }
+    st.entities.push(claim.clone())
+    claim
+}
+
+pub fn set_entity_standing(
+    mut st: LegalEntityState,
+    entity_id: str,
+    standing: EntityStanding,
+) -> LegalEntityClaim fails { LegalError } {
+    let .Some(idx) = find_entity_index(st, entity_id) else {
+        fail .EntityNotFound
+    }
+    let cur = st.entities[idx]
+    let updated = LegalEntityClaim {
+        entity_id: cur.entity_id.clone(),
+        did: cur.did.clone(),
+        jurisdiction: cur.jurisdiction,
+        registration_number: cur.registration_number.clone(),
+        legal_name: cur.legal_name.clone(),
+        vat_registered: cur.vat_registered,
+        registry_source: cur.registry_source.clone(),
+        registry_proof_cid: cur.registry_proof_cid.clone(),
+        accounting_uri: cur.accounting_uri.clone(),
+        bookkeeping_current_proof_cid: cur.bookkeeping_current_proof_cid.clone(),
+        trust_uri: cur.trust_uri.clone(),
+        work_proof_count: cur.work_proof_count,
+        standing: standing,
+        issued_at_s: cur.issued_at_s,
+        expires_at_s: cur.expires_at_s,
+        claim_cid: cur.claim_cid.clone(),
+    }
+    st.entities[idx] = updated.clone()
+    updated
+}
+
+pub fn issue_buyer_verify_grant(
+    mut st: LegalEntityState,
+    inp: IssueGrantInput,
+) -> BuyerVerifyGrant fails { LegalError } {
+    validate_did(inp.buyer_did)?
+    validate_did(inp.verifier_did)?
+    validate_clean_text(inp.right)?
+    validate_clean_text(inp.market_order_ref)?
+    validate_pure_ce_uri(inp.market_backend)?
+
+    if inp.market_backend != MARKET_BACKEND_URI {
+        fail .InvalidMarketBackend
+    }
+    if inp.right != REQUIRED_VERIFY_RIGHT {
+        fail .InvalidScopeRight
+    }
+    if inp.market_order_ref.len() < 3 || inp.expires_at_s <= inp.issued_at_s {
+        fail .InvalidInput
+    }
+    let .Some(idx) = find_entity_index(st, inp.buyer_entity_id) else {
+        fail .EntityNotFound
+    }
+    if st.entities[idx].did != inp.buyer_did {
+        fail .UnauthorizedVerifier
+    }
+
+    let seed = "grant:${inp.buyer_entity_id}:${inp.verifier_did}:${inp.market_order_ref}:${inp.issued_at_s}:${st.grants.len()}"
+    let grant_id = "lvg:${blake3_hex_str(seed, 8)}"
+    let grant_cid = "b3:${blake3_hex_str("${grant_id}|${inp.right}|${inp.expires_at_s}", 16)}"
+
+    let g = BuyerVerifyGrant {
+        grant_id: grant_id.clone(),
+        buyer_entity_id: inp.buyer_entity_id.clone(),
+        buyer_did: inp.buyer_did.clone(),
+        verifier_did: inp.verifier_did.clone(),
+        right: inp.right.clone(),
+        market_order_ref: inp.market_order_ref.clone(),
+        market_backend: inp.market_backend.clone(),
+        issued_at_s: inp.issued_at_s,
+        expires_at_s: inp.expires_at_s,
+        revoked: false,
+        grant_cid: grant_cid.clone(),
+    }
+    st.grants.push(g.clone())
+    g
+}
+
+pub fn revoke_buyer_verify_grant(
+    mut st: LegalEntityState,
+    grant_id: str,
+    caller_did: str,
+) -> BuyerVerifyGrant fails { LegalError } {
+    validate_did(caller_did)?
+    let .Some(idx) = find_grant_index(st, grant_id) else {
+        fail .MissingBuyerConsent
+    }
+    let cur = st.grants[idx]
+    if cur.buyer_did != caller_did {
+        fail .UnauthorizedVerifier
+    }
+    let updated = BuyerVerifyGrant {
+        grant_id: cur.grant_id.clone(),
+        buyer_entity_id: cur.buyer_entity_id.clone(),
+        buyer_did: cur.buyer_did.clone(),
+        verifier_did: cur.verifier_did.clone(),
+        right: cur.right.clone(),
+        market_order_ref: cur.market_order_ref.clone(),
+        market_backend: cur.market_backend.clone(),
+        issued_at_s: cur.issued_at_s,
+        expires_at_s: cur.expires_at_s,
+        revoked: true,
+        grant_cid: cur.grant_cid.clone(),
+    }
+    st.grants[idx] = updated.clone()
+    updated
+}
+
+pub fn verify_buyer_company(
+    st: LegalEntityState,
+    buyer_entity_id: str,
+    verifier_did: str,
+    grant_id: str,
+    now_s: u64,
+) -> BuyerLegitimacyProof fails { LegalError } {
+    validate_did(verifier_did)?
+    if grant_id.is_empty() {
+        fail .MissingBuyerConsent
+    }
+    let .Some(gidx) = find_grant_index(st, grant_id) else {
+        fail .MissingBuyerConsent
+    }
+    let g = st.grants[gidx]
+    if g.buyer_entity_id != buyer_entity_id {
+        fail .MissingBuyerConsent
+    }
+    if g.revoked {
+        fail .RevokedGrant
+    }
+    if g.verifier_did != verifier_did {
+        fail .UnauthorizedVerifier
+    }
+    if g.right != REQUIRED_VERIFY_RIGHT {
+        fail .InvalidScopeRight
+    }
+    if now_s >= g.expires_at_s {
+        fail .ExpiredGrant
+    }
+
+    let .Some(eidx) = find_entity_index(st, buyer_entity_id) else {
+        fail .EntityNotFound
+    }
+    let ent = st.entities[eidx]
+    match ent.standing {
+        .ActiveGoodStanding => {},
+        .Suspended => fail .EntitySuspended,
+        .Dissolved => fail .EntitySuspended,
+    }
+    if now_s >= ent.expires_at_s {
+        fail .EntityAttestationExpired
+    }
+
+    let proof_seed = "proof:${ent.entity_id}:${verifier_did}:${g.grant_id}:${ent.bookkeeping_current_proof_cid}:${ent.work_proof_count}:${now_s}"
+    let proof_cid = "b3:${blake3_hex_str(proof_seed, 16)}"
+
+    BuyerLegitimacyProof {
+        real_company_verified: true,
+        entity_id: ent.entity_id.clone(),
+        buyer_did: ent.did.clone(),
+        verifier_did: verifier_did.clone(),
+        jurisdiction: ent.jurisdiction,
+        legal_name: ent.legal_name.clone(),
+        vat_registered: ent.vat_registered,
+        standing: ent.standing,
+        registry_proof_cid: ent.registry_proof_cid.clone(),
+        accounting_uri: ent.accounting_uri.clone(),
+        bookkeeping_current_proof_cid: ent.bookkeeping_current_proof_cid.clone(),
+        trust_uri: ent.trust_uri.clone(),
+        work_proof_count: ent.work_proof_count,
+        raw_tax_disclosed: false,
+        bank_balance_disclosed: false,
+        private_ledger_disclosed: false,
+        grant_id: g.grant_id.clone(),
+        verified_at_s: now_s,
+        proof_cid: proof_cid,
+    }
+}
+
+priv fn is_valid_passkey_ref(expected_prefix: str, passkey_ref: str) -> bool {
+    if contains_secret_pattern(passkey_ref) || contains_loopback_or_http(passkey_ref) {
+        return false
+    }
+    if !passkey_ref.starts_with(expected_prefix) {
+        return false
+    }
+    let tail_len = passkey_ref.len() - expected_prefix.len()
+    if tail_len < 8 || tail_len > 64 {
+        return false
+    }
+    for i in expected_prefix.len()..passkey_ref.len() {
+        let b = passkey_ref.byte(i)
+        if !is_alnum_byte(b) && b != 45 && b != 95 {
+            return false
+        }
+    }
+    true
+}
+
+pub fn enforce_passkey_lock(
+    action: PasskeyLockAction,
+    passkey_ref: str,
+    role: CallerRole,
+) -> () fails { LegalError } {
+    // Autonomous AI bots (including ceo) can NEVER satisfy a hardware passkey lock.
+    match role {
+        .AutonomousBot => {
+            match action {
+                .SignLegal => fail .PasskeyRequiredSignLegal,
+                .Pay => fail .PasskeyRequiredPay,
+                .PermanentDelete => fail .PasskeyRequiredPermanentDelete,
+                .ExternalSend => fail .PasskeyRequiredExternalSend,
+            }
+        },
+        _ => {},
+    }
+    match action {
+        .SignLegal => {
+            if !is_valid_passkey_ref("passkey:SignLegal:", passkey_ref) {
+                fail .PasskeyRequiredSignLegal
+            }
+        },
+        .Pay => {
+            if !is_valid_passkey_ref("passkey:Pay:", passkey_ref) {
+                fail .PasskeyRequiredPay
+            }
+        },
+        .PermanentDelete => {
+            if !is_valid_passkey_ref("passkey:PermanentDelete:", passkey_ref) {
+                fail .PasskeyRequiredPermanentDelete
+            }
+        },
+        .ExternalSend => {
+            if !is_valid_passkey_ref("passkey:ExternalSend:", passkey_ref) {
+                fail .PasskeyRequiredExternalSend
+            }
+        },
+    }
+}
+
+pub fn create_legal_document(
+    mut st: LegalEntityState,
+    inp: CreateDocInput,
+) -> LegalDocument fails { LegalError } {
+    validate_clean_text(inp.title)?
+    validate_b3_cid(inp.document_hash_cid)?
+    validate_did(inp.party_a_did)?
+    validate_did(inp.party_b_did)?
+    validate_pure_ce_uri(inp.trana_thread_uri)?
+    validate_clean_text(inp.market_order_ref)?
+    validate_pure_ce_uri(inp.market_backend)?
+
+    if inp.title.len() < 3 || inp.market_order_ref.len() < 3 {
+        fail .InvalidInput
+    }
+    if inp.party_a_did == inp.party_b_did {
+        fail .InvalidInput
+    }
+    if !inp.trana_thread_uri.starts_with("ce://trana/") {
+        fail .InvalidConnectedUri
+    }
+    if inp.market_backend != MARKET_BACKEND_URI {
+        fail .InvalidMarketBackend
+    }
+
+    let klabel = doc_kind_label(inp.kind)
+    let id_seed = "doc:${klabel}:${inp.document_hash_cid}:${inp.party_a_did}:${inp.party_b_did}"
+    let doc_id = "ldoc:${blake3_hex_str(id_seed, 8)}"
+    if find_doc_index(st, doc_id) is .Some(_) {
+        fail .DuplicateDocument
+    }
+    let vault_cid = "b3:${blake3_hex_str("${doc_id}|${inp.document_hash_cid}|${inp.trana_thread_uri}|${inp.market_order_ref}", 16)}"
+
+    let doc = LegalDocument {
+        doc_id: doc_id.clone(),
+        kind: inp.kind,
+        title: inp.title.clone(),
+        document_hash_cid: inp.document_hash_cid.clone(),
+        party_a_did: inp.party_a_did.clone(),
+        party_b_did: inp.party_b_did.clone(),
+        trana_thread_uri: inp.trana_thread_uri.clone(),
+        market_order_ref: inp.market_order_ref.clone(),
+        market_backend: inp.market_backend.clone(),
+        approve_uri: APPROVE_URI.clone(),
+        created_at_s: inp.created_at_s,
+        signatures: [],
+        fully_executed: false,
+        vault_cid: vault_cid.clone(),
+    }
+    st.documents.push(doc.clone())
+    doc
+}
+
+pub fn sign_legal_document(
+    mut st: LegalEntityState,
+    doc_id: str,
+    signer_did: str,
+    signer_role: CallerRole,
+    presented_hash_cid: str,
+    passkey_ref: str,
+    signed_at_s: u64,
+) -> LegalDocument fails { LegalError } {
+    validate_did(signer_did)?
+    validate_b3_cid(presented_hash_cid)?
+
+    // HARD SignLegal hardware passkey gate: fails closed for bots AND any human/Admin without passkey:SignLegal:*
+    enforce_passkey_lock(PasskeyLockAction.SignLegal, passkey_ref, signer_role)?
+
+    let .Some(idx) = find_doc_index(st, doc_id) else {
+        fail .DocumentNotFound
+    }
+    let cur = st.documents[idx]
+
+    if presented_hash_cid != cur.document_hash_cid {
+        fail .DocumentHashMismatch
+    }
+    if signer_did != cur.party_a_did && signer_did != cur.party_b_did {
+        fail .UnauthorizedSigner
+    }
+
+    let sigs: Vec<DocSignature> = []
+    let has_a = false
+    let has_b = false
+    for i in 0..cur.signatures.len() {
+        let s = cur.signatures[i]
+        if s.signer_did == signer_did {
+            fail .DuplicateSigner
+        }
+        if s.signer_did == cur.party_a_did {
+            has_a = true
+        }
+        if s.signer_did == cur.party_b_did {
+            has_b = true
+        }
+        sigs.push(s.clone())
+    }
+
+    let sig_seed = "sig:${cur.doc_id}:${signer_did}:${presented_hash_cid}:${passkey_ref}:${signed_at_s}"
+    let sig_cid = "b3:${blake3_hex_str(sig_seed, 16)}"
+    let new_sig = DocSignature {
+        signer_did: signer_did.clone(),
+        signer_role: signer_role,
+        passkey_ref: passkey_ref.clone(),
+        document_hash_cid: presented_hash_cid.clone(),
+        signed_at_s: signed_at_s,
+        sig_cid: sig_cid,
+    }
+    sigs.push(new_sig)
+
+    if signer_did == cur.party_a_did {
+        has_a = true
+    }
+    if signer_did == cur.party_b_did {
+        has_b = true
+    }
+
+    let executed = has_a && has_b
+    let vault_seed = "${cur.doc_id}|${cur.document_hash_cid}|${sigs.len()}|${signed_at_s}"
+    let new_vault_cid = "b3:${blake3_hex_str(vault_seed, 16)}"
+
+    let updated = LegalDocument {
+        doc_id: cur.doc_id.clone(),
+        kind: cur.kind,
+        title: cur.title.clone(),
+        document_hash_cid: cur.document_hash_cid.clone(),
+        party_a_did: cur.party_a_did.clone(),
+        party_b_did: cur.party_b_did.clone(),
+        trana_thread_uri: cur.trana_thread_uri.clone(),
+        market_order_ref: cur.market_order_ref.clone(),
+        market_backend: cur.market_backend.clone(),
+        approve_uri: cur.approve_uri.clone(),
+        created_at_s: cur.created_at_s,
+        signatures: sigs,
+        fully_executed: executed,
+        vault_cid: new_vault_cid,
+    }
+    st.documents[idx] = updated.clone()
+    updated
+}

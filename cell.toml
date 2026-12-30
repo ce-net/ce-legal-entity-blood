@@ -1,0 +1,33 @@
+[cell]
+id = "cell:ce.legal_entity@1.0.0"
+name = "ce-legal-entity-blood"
+version = "1.0.0"
+license = "MIT"
+engine = "pure-blood-0.0.26"
+protocol = "TRANA-CAP-CONTENT-1.0"
+standard = "CE-LEGAL-ENTITY-1.0"
+uris = ["ce://legal"]
+accounting_uri = "ce://accounting"
+trust_uri = "ce://trust"
+trana_uri = "ce://trana"
+market_backend = "ce://market"
+approve_uri = "ce://approve"
+scope = "CE-SCOPE-20"
+required_caps = [
+  "net.scale:app:legal",
+  "legal.company.verify",
+  "ce.legal_entity:register",
+  "ce.legal_entity:grant",
+  "ce.legal_entity:revoke",
+  "ce.legal_entity:doc_create",
+  "ce.legal_entity:doc_sign"
+]
+passkey_locks = ["SignLegal", "Pay", "PermanentDelete", "ExternalSend"]
+
+[limits]
+raw_tax_disclosure_forbidden = true
+bank_balance_disclosure_forbidden = true
+bot_legal_signing_forbidden = true
+loopback_forbidden = true
+secret_egress_families = 10
+supported_jurisdictions = ["SE", "EU", "US", "GB", "KE"]

@@ -1,0 +1,48 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "standard": "CE-LEGAL-ENTITY-1.0",
+  "cell": "cell:ce.legal_entity@1.0.0",
+  "id": "ce.legal_entity",
+  "name": "legal",
+  "version": "1.0.0",
+  "kind": "trana.content.provider@1",
+  "ce_uri": "ce://legal",
+  "accounting_uri": "ce://accounting",
+  "trust_uri": "ce://trust",
+  "trana_uri": "ce://trana",
+  "market_backend": "ce://market",
+  "approve_uri": "ce://approve",
+  "approve_mobile_fallback": "https://apps.ce-net.com/approve",
+  "bundle_slug": "group-open-business-os",
+  "description": "CE-Net Self-Hosted Open-Source Legal Identity, Multi-Jurisdiction Company Legitimacy Verifier (SE/EU/US/GB/KE), Selective-Disclosure Bookkeeping Proofs (ce://accounting), and Co-Signed BLAKE3 Legal Document Vault with Hard SignLegal Passkey Locks (ce://approve).",
+  "tabs": [
+    "buyer-verifier",
+    "legal-doc-vault",
+    "business-os-stack"
+  ],
+  "capabilities": [
+    "trana.content:read",
+    "net.scale:app:legal",
+    "legal.company.verify",
+    "ce.legal_entity:register",
+    "ce.legal_entity:grant",
+    "ce.legal_entity:revoke",
+    "ce.legal_entity:doc_create",
+    "ce.legal_entity:doc_sign"
+  ],
+  "passkey_locks": [
+    "SignLegal",
+    "Pay",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "jurisdictions": [
+    "SE",
+    "EU",
+    "US",
+    "GB",
+    "KE"
+  ],
+  "catalog_path": "/api/trana/catalog",
+  "license": "MIT"
+}

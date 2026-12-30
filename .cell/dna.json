@@ -1,0 +1,23 @@
+{
+  "cell": "cell:ce.legal_entity@1.0.0",
+  "name": "ce-legal-entity-blood",
+  "version": "1.0.0",
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "standard": "CE-LEGAL-ENTITY-1.0",
+  "uris": ["ce://legal"],
+  "connected_systems": {
+    "accounting": "ce://accounting",
+    "trust": "ce://trust",
+    "trana": "ce://trana",
+    "market": "ce://market",
+    "approve": "ce://approve"
+  },
+  "tabs": [
+    "buyer-verifier",
+    "legal-doc-vault",
+    "business-os-stack"
+  ],
+  "passkey_locks": ["SignLegal", "Pay", "PermanentDelete", "ExternalSend"],
+  "approve_uri": "ce://approve",
+  "license": "MIT"
+}

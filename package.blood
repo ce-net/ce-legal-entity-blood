@@ -1,0 +1,6 @@
+Package {
+    name: "ce_legal_entity"
+    version: "1.0.0"
+    entry: "ce_legal_entity.main"
+    caps: [.Fs, .Env, .Stdio, .Clock]
+}

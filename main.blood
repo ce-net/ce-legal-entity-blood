@@ -1,0 +1,246 @@
+namespace ce_legal_entity
+
+@derive(std.Json)
+priv struct HealthResp {
+    pub ok: bool,
+    pub cell: str,
+    pub version: str,
+    pub standard: str,
+    pub protocol: str,
+    pub canonical_uri: str,
+    pub accounting_uri: str,
+    pub trust_uri: str,
+    pub trana_uri: str,
+    pub market_backend: str,
+    pub approve_uri: str,
+    pub passkey_locks: Vec<str>,
+    pub jurisdictions: Vec<str>,
+}
+
+@derive(std.Json)
+priv struct SelfCheckResp {
+    pub ok: bool,
+    pub cell: str,
+    pub standard: str,
+    pub entity_id: str,
+    pub missing_consent_blocked: str,
+    pub verified_real_company: bool,
+    pub raw_tax_disclosed: bool,
+    pub bank_balance_disclosed: bool,
+    pub post_revoke_blocked: str,
+    pub suspended_entity_blocked: str,
+    pub admin_no_passkey_blocked: str,
+    pub bot_sign_blocked: str,
+    pub tampered_hash_blocked: str,
+    pub fully_executed: bool,
+    pub proof_cid: str,
+}
+
+@derive(std.Json)
+priv struct ErrResp {
+    pub ok: bool,
+    pub error: str,
+    pub detail: str,
+}
+
+priv fn emit(s: str) -> () needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(s)?
+    std.sys.Stdio.write_out("\n")?
+}
+
+priv fn run_health() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let resp = HealthResp {
+        ok: true,
+        cell: LEGAL_ENTITY_CELL_ID.clone(),
+        version: LEGAL_ENTITY_VERSION.clone(),
+        standard: LEGAL_ENTITY_STANDARD.clone(),
+        protocol: LEGAL_ENTITY_PROTOCOL.clone(),
+        canonical_uri: LEGAL_CANONICAL_URI.clone(),
+        accounting_uri: ACCOUNTING_URI.clone(),
+        trust_uri: TRUST_URI.clone(),
+        trana_uri: TRANA_URI.clone(),
+        market_backend: MARKET_BACKEND_URI.clone(),
+        approve_uri: APPROVE_URI.clone(),
+        passkey_locks: ["SignLegal", "Pay", "PermanentDelete", "ExternalSend"],
+        jurisdictions: ["SE", "EU", "US", "GB", "KE"],
+    }
+    emit(std.json.encode(resp))?
+    0
+}
+
+priv fn run_self_check() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let st = new_legal_entity_state()
+    let now_s: u64 = 1798592000
+    let buyer_did = "did:ce:1111111111111111"
+    let seller_did = "did:ce:2222222222222222"
+    let doc_cid = "b3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    let tampered_cid = "b3:cccccccccccccccccccccccccccccccc"
+
+    let ent = register_legal_entity(mut st, RegisterEntityInput {
+        did: buyer_did.clone(),
+        jurisdiction: Jurisdiction.SE,
+        registration_number: "SE-559000-0101",
+        legal_name: "Nordic Robotics Synth AB",
+        vat_registered: true,
+        registry_source: "Bolagsverket",
+        registry_proof_cid: "b3:0123456789abcdef0123456789abcdef",
+        accounting_uri: "ce://accounting",
+        bookkeeping_current_proof_cid: "b3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        trust_uri: "ce://trust",
+        work_proof_count: 14,
+        issued_at_s: now_s,
+        expires_at_s: now_s + 31536000,
+    }) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "entity register failed" }))?
+            return 1
+        }
+    }
+
+    let missing_err = match (try { verify_buyer_company(st, ent.entity_id, seller_did, "", now_s + 5)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+
+    let grant = issue_buyer_verify_grant(mut st, IssueGrantInput {
+        buyer_entity_id: ent.entity_id.clone(),
+        buyer_did: buyer_did.clone(),
+        verifier_did: seller_did.clone(),
+        right: "legal.company.verify",
+        market_order_ref: "mkt-order-9001",
+        market_backend: "ce://market",
+        issued_at_s: now_s,
+        expires_at_s: now_s + 3600,
+    }) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "grant issue failed" }))?
+            return 1
+        }
+    }
+
+    let proof = verify_buyer_company(st, ent.entity_id, seller_did, grant.grant_id, now_s + 10) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "verify failed" }))?
+            return 1
+        }
+    }
+
+    let _ = set_entity_standing(mut st, ent.entity_id, EntityStanding.Suspended) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "suspend failed" }))?
+            return 1
+        }
+    }
+    let suspended_err = match (try { verify_buyer_company(st, ent.entity_id, seller_did, grant.grant_id, now_s + 15)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+    let _ = set_entity_standing(mut st, ent.entity_id, EntityStanding.ActiveGoodStanding) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "reinstate failed" }))?
+            return 1
+        }
+    }
+
+    let _ = revoke_buyer_verify_grant(mut st, grant.grant_id, buyer_did) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "revoke failed" }))?
+            return 1
+        }
+    }
+
+    let revoke_err = match (try { verify_buyer_company(st, ent.entity_id, seller_did, grant.grant_id, now_s + 20)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+
+    let doc = create_legal_document(mut st, CreateDocInput {
+        kind: LegalDocKind.NDA,
+        title: "Mutual Hardware Prototyping NDA",
+        document_hash_cid: doc_cid.clone(),
+        party_a_did: buyer_did.clone(),
+        party_b_did: seller_did.clone(),
+        trana_thread_uri: "ce://trana/thread/legal-nda-001",
+        market_order_ref: "mkt-order-9001",
+        market_backend: "ce://market",
+        created_at_s: now_s,
+    }) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "doc create failed" }))?
+            return 1
+        }
+    }
+
+    let admin_err = match (try { sign_legal_document(mut st, doc.doc_id, buyer_did, CallerRole.Admin, doc_cid, "", now_s + 25)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+
+    let bot_err = match (try { sign_legal_document(mut st, doc.doc_id, buyer_did, CallerRole.AutonomousBot, doc_cid, "passkey:SignLegal:bot-attempt-01", now_s + 26)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+
+    let _ = sign_legal_document(mut st, doc.doc_id, buyer_did, CallerRole.Buyer, doc_cid, "passkey:SignLegal:touchid-se-99887766", now_s + 30) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "party A sign failed" }))?
+            return 1
+        }
+    }
+
+    let tamper_err = match (try { sign_legal_document(mut st, doc.doc_id, seller_did, CallerRole.Seller, tampered_cid, "passkey:SignLegal:yubikey-de-44556677", now_s + 35)? }) {
+        .Ok(_) => "UNEXPECTED_OK",
+        .Err(e) => error_name(e),
+    }
+
+    let executed = sign_legal_document(mut st, doc.doc_id, seller_did, CallerRole.Seller, doc_cid, "passkey:SignLegal:yubikey-de-44556677", now_s + 40) catch {
+        e => {
+            emit(std.json.encode(ErrResp { ok: false, error: error_name(e), detail: "party B sign failed" }))?
+            return 1
+        }
+    }
+
+    let resp = SelfCheckResp {
+        ok: proof.real_company_verified && executed.fully_executed,
+        cell: LEGAL_ENTITY_CELL_ID.clone(),
+        standard: LEGAL_ENTITY_STANDARD.clone(),
+        entity_id: ent.entity_id,
+        missing_consent_blocked: missing_err,
+        verified_real_company: proof.real_company_verified,
+        raw_tax_disclosed: proof.raw_tax_disclosed,
+        bank_balance_disclosed: proof.bank_balance_disclosed,
+        post_revoke_blocked: revoke_err,
+        suspended_entity_blocked: suspended_err,
+        admin_no_passkey_blocked: admin_err,
+        bot_sign_blocked: bot_err,
+        tampered_hash_blocked: tamper_err,
+        fully_executed: executed.fully_executed,
+        proof_cid: proof.proof_cid,
+    }
+    emit(std.json.encode(resp))?
+    0
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let res = try {
+            if args.len() == 0 || args[0] == "health" {
+                run_health()?
+            } else if args[0] == "self-check" {
+                run_self_check()?
+            } else {
+                emit(std.json.encode(ErrResp {
+                    ok: false,
+                    error: "UnknownCommand",
+                    detail: "usage: ce_legal_entity [health|self-check]",
+                }))?
+                2
+            }
+        }
+        match res {
+            .Ok(code) => code,
+            .Err(_) => 1,
+        }
+    }
+}
