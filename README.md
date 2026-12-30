@@ -1,6 +1,6 @@
 # CE-Net Self-Hosted Legal Identity, Legal Documents & Company Legitimacy Verifier (`ce://legal`)
 
-Pure Blood `0.0.26` sovereign legal entity verification and co-signed legal document vault (`cell:ce.legal_entity@1.0.0`, `CE-LEGAL-ENTITY-1.0`). Active license: `MIT` (zero-friction open-source adoption today; **P0 Highest Legal Priority #1** pinned at top of `ce://legal` for parallel Swedish AB + Global CE-Net Non-Profit Foundation + Anti-Monopoly Network Commons License activation).
+100% Pure Blood `0.0.26` sovereign legal entity verification and co-signed legal document vault (`cell:ce.legal_entity@1.0.0`, `CE-LEGAL-ENTITY-1.0`), licensed under enterprise-friendly **`MIT`** with neutral Global CE-Net Non-Profit Foundation & parallel Swedish AB stewardship. Zero Python/Node runtime core.
 
 ## Clean 6-System Separation (`CE-NET-ARCHITECTURE-AND-SEPARATION-LAWS-1.0`)
 

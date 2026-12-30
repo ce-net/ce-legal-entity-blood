@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1 — 2026-12-30
+
+### Updated
+- Aligned `ce://legal` and `README.md` strictly to enterprise-friendly **`MIT`** open source and **100% Pure Blood `0.0.26`** positioning (removed AGPL/copyleft/levy messaging; focused the stewardship card cleanly on neutral Global CE-Net Non-Profit Foundation + parallel Swedish AB stewardship, transparent Global Commons Pool, and hardware `SignLegal` / `Pay` passkey locks at `ce://approve`).
+
 ## v1.0.0 — 2026-12-30
 
 ### Added
